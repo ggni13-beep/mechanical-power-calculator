@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mechanical Power Calculator</title>
+
+  <style>
+    body {
+      font-family: "Noto Sans TC", Arial, sans-serif;
+      background: #f7fafc;
+      color: #1f2937;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: #0f766e;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+
+    .formula {
+      background: #ecfeff;
+      border-left: 6px solid #06b6d4;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    label {
+      font-weight: 600;
+      margin-top: 14px;
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      background: #0f766e;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #115e59;
+    }
+
+    .result {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      display: none;
+    }
+
+    .result h2 {
+      margin-top: 0;
+      color: #0f766e;
+    }
+
+    .big-number {
+      font-size: 34px;
+      font-weight: bold;
+      color: #dc2626;
+      margin: 8px 0;
+    }
+
+    .note {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.7;
+      background: #fff7ed;
+      border-left: 6px solid #fb923c;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .interpretation {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .low {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .moderate {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .high {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .big-number {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🫁 Mechanical Power Calculator</h1>
+    <div class="subtitle">呼吸器機械功率床邊估算工具</div>
+
+    <div class="formula">
+      <strong>公式：</strong><br>
+      MP ≈ 0.098 × RR × VT × (Ppeak − 1/2 × ΔP)<br>
+      ΔP = Pplat − PEEP<br>
+      <small>VT 輸入 mL，系統會自動換算為 L。</small>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="rr">RR 呼吸次數 /min</label>
+        <input type="number" id="rr" placeholder="例如：20">
+      </div>
+
+      <div>
+        <label for="vt">VT 潮氣容積 mL</label>
+        <input type="number" id="vt" placeholder="例如：500">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="ppeak">Ppeak cmH₂O</label>
+        <input type="number" id="ppeak" placeholder="例如：30">
+      </div>
+
+      <div>
+        <label for="pplat">Pplat cmH₂O</label>
+        <input type="number" id="pplat" placeholder="例如：24">
+      </div>
+    </div>
+
+    <div>
+      <label for="peep">PEEP cmH₂O</label>
+      <input type="number" id="peep" placeholder="例如：8">
+    </div>
+
+    <button onclick="calculateMP()">計算 Mechanical Power</button>
+
+    <div class="result" id="resultBox">
+      <h2>計算結果</h2>
+
+      <p>Driving Pressure, ΔP：</p>
+      <div class="big-number" id="dpResult">-- cmH₂O</div>
+
+      <p>Mechanical Power, MP：</p>
+      <div class="big-number" id="mpResult">-- J/min</div>
+
+      <div id="interpretation" class="interpretation"></div>
+    </div>
+
+    <div class="note">
+      <strong>臨床提醒：</strong><br>
+      Mechanical Power 是將 RR、VT、Ppeak、Driving Pressure 整合成每分鐘輸入肺部的機械能量。
+      MP 越高，代表肺部承受的總能量負荷越大。此工具適合用於 volume-controlled ventilation 的床邊快速估算。
+    </div>
+
+    <footer>
+      RT Clinical Tool ｜ Mechanical Power Calculator
+    </footer>
+  </div>
+
+  <script>
+    function calculateMP() {
+      const rr = parseFloat(document.getElementById("rr").value);
+      const vt_ml = parseFloat(document.getElementById("vt").value);
+      const ppeak = parseFloat(document.getElementById("ppeak").value);
+      const pplat = parseFloat(document.getElementById("pplat").value);
+      const peep = parseFloat(document.getElementById("peep").value);
+
+      if (
+        isNaN(rr) || isNaN(vt_ml) || isNaN(ppeak) ||
+        isNaN(pplat) || isNaN(peep)
+      ) {
+        alert("請完整輸入 RR、VT、Ppeak、Pplat、PEEP");
+        return;
+      }
+
+      if (rr <= 0 || vt_ml <= 0) {
+        alert("RR 與 VT 必須大於 0");
+        return;
+      }
+
+      const vt_L = vt_ml / 1000;
+      const dp = pplat - peep;
+      const mp = 0.098 * rr * vt_L * (ppeak - 0.5 * dp);
+
+      document.getElementById("resultBox").style.display = "block";
+      document.getElementById("dpResult").innerText = dp.toFixed(1) + " cmH₂O";
+      document.getElementById("mpResult").innerText = mp.toFixed(2) + " J/min";
+
+      const interpretation = document.getElementById("interpretation");
+
+      if (mp < 12) {
+        interpretation.className = "interpretation low";
+        interpretation.innerText = "🟢 MP 偏低：機械能量負荷相對較低";
+      } else if (mp >= 12 && mp < 17) {
+        interpretation.className = "interpretation moderate";
+        interpretation.innerText = "🟡 MP 中等：請搭配 VT、ΔP、Pplat 與氧合狀況評估";
+      } else {
+        interpretation.className = "interpretation high";
+        interpretation.innerText = "🔴 MP 偏高：需注意 VILI 風險，評估是否可降低 RR、VT、ΔP 或壓力負荷";
+      }
+    }
+  </script>
+</body>
+</html>
